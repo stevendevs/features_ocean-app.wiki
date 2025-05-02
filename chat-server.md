@@ -1734,23 +1734,7 @@ so I have to add do and I can end it out here and now we've wrapped that form
 55:50
 inside of a turbo frame so when we click create new server it actually renders it
 55:55
-right here ins inside of dashboard so that's pretty awesome although The Styling does get messed up so I think
-56:02
-I'm going to change the styling on this div to just use like a fixed width so we
-56:08
-do Max width 2XL width full and let's see how that looks all right it's a little bit better we could
-56:15
-probably add MX Auto add some margin okay that didn't
-56:21
-work we could probably I mean we could definitely add a div that takes up the full width I
-56:30
-think and we can do Flex justify Center to push this form div into the center
-56:37
-just so we can get that more centered although that didn't work because I think with full it's probably not taking
-56:43
-the full width so maybe what we want to do is right here next to the sidebar add ative
-56:51
-and just make sure that this is actually taking up the full width I'm going to add Flex Flex call
+ just make sure that this is actually taking up the full width I'm going to add Flex Flex call
 57:00
 class boom 
 
