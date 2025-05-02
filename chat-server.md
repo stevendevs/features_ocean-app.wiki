@@ -1652,7 +1652,7 @@ fso now that we have this little simple sidebar set up we have the option to cre
 53:58
 had an idea of one way that we could already clean up the UI of server form and everything and that's by using a
 54:05
-feature in hot wire called a turbo frame so if we put a turbo frame on our page
+feature in , `hotwire` called a turbo frame so if we put a turbo frame on our page
 54:12
 what we can do is when we click create server instead of refreshing the whole page going to a new route we can just
 54:18
