@@ -1680,6 +1680,8 @@ any difference
 ```
 <div class="w-full min-h-screen bg-indigo-900  flex">
 <%= render "sidebar" %>
+
+<div class="w-full flex flex-col">
 <%= turbo_frame_tag :dashboard %>
 </div>
 
@@ -1703,12 +1705,26 @@ dashboard
 
 ```
 
-  <div class="flex justify-end w-full ">
-    <%= link_to "Create server",
-     new_server_path,
-      class: "text-white bg-green-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6",
-        data: {turbo_frame: :dashboard} %>
+<div class="w-80 min-h-screen bg-indigo-700 ">
+
+<div class="flex justify-end w-full ">
+<%= link_to "Create server",
+ new_server_path,
+  class: "text-white bg-green-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6",
+    data: {turbo_frame: :dashboard} %>
+</div>
+
+  <div class="flex flex-col gap-2">
+
+    <% current_user.owned_servers.order(created_at: :desc).each do |server| %>
+
+      <div class="p-2 w-full bg-gray-600">
+        <span class="text-xl text-gray-100 my-8"><%= server.name %></span> 
+      </div>
+    <% end %>
   </div>
+</div>
+
 
 ```
 
@@ -1742,15 +1758,18 @@ class boom
 ```
 <% content_for :title, "New server" %>
 <%= turbo_frame_tag :dashboard do  %>
-
-<div class="md:w-2/3 w-full mx-auto  ">
+  <div class="w-full flex justify-center">
+<div class="max-w-2xl w-full ">
   <h1 class="font-bold text-4xl">New server</h1>
 
   <%= render "form", server: @server %>
 
   <%= link_to "Back to servers", servers_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
 </div>
+</div>
 <%  end%>
+
+
 
 ```
 
