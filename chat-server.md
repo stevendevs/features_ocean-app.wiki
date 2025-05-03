@@ -2416,7 +2416,12 @@ able to create the channel for the server this is really cool it does look
 1:16:13
 like when we click the link for whatever reason it's not triggering it in the
 1:16:18
-turbo frame I think it might be because we added that Target top if you guys remember we added Target top to the T to
+turbo frame
+
+## turbo_frame target to 
+`app/views/servers/_form`
+
+ I think it might be because we added that Target top if you guys remember we added Target top to the T to
 1:16:25
 the turbo frame dashboard show page so if I go to dashboard show page yeah we
 1:16:31
@@ -2428,7 +2433,7 @@ top to like the reason that we even had that there was because when we were mess
 1:16:50
 with the servers form uh it had some like unexpected things where it just it would like
 1:16:56
-redirect but it wouldn't show the new server on the sidebar so I actually wanted to do a full page reload so what
+redirect but it wouldn't show the new server on the sidebar so I `actually wanted to do a full page reload` so what
 1:17:02
 we can do is on the form with let's just add that I think we just add Target top
 1:17:08
@@ -2446,7 +2451,18 @@ result we do it like this so it's going to navigate the full page so if I do
 1:17:50
 server six create new server boom just like that we got the server on the side
 1:17:55
-so I think that looks pretty good although one thing as you can see
+so I think that looks pretty good
+
+
+`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\_sidebar.html.erb`
+
+
+
+```
+<%= form_with(model: server, class: "contents", data: { turbo_frame: "_top"}) do |form| %>
+```
+
+ although one thing as you can see
 1:18:01
 we actually navigated to that was interesting because we
 1:18:07
@@ -2454,6 +2470,41 @@ navigated back to the main page but we might actually want to navigate to the se
 1:18:13
 later I don't think that's a big deal right now let's just make sure that this create channel is working so if I click
 1:18:19
+
+
+`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\_sidebar.html.erb`
+
+
+
+```
+<div class="w-80 min-h-screen bg-indigo-700 ">
+
+<div class="flex justify-end w-full ">
+<%= link_to "Create channel", new_server_channel_path(@server),  data: {turbo_frame: :dashboard} , class: "text-white bg-red-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6" %>
+
+</div>
+
+  <div class="flex flex-col gap-2">
+
+  </div>
+</div>
+
+
+```
+`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\channels\new.html.erb`
+```
+<% content_for :title, "New channel" %>
+ <%= turbo_frame_tag :dashboard do  %>
+<div class="md:w-2/3 w-full">
+  <h1 class="font-bold text-4xl">New channel</h1>
+
+  <%= render "form", server_channel: @server_channel %>
+
+  <%= link_to "Back to channels", server_channels_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+</div>
+ <% end  %>
+
+```
 create channel boom now we do get the turbo frame is navigating but we don't
 1:18:24
 have the matching turbo frame you guys remember we always have to make the matching turbo frame if you want the
