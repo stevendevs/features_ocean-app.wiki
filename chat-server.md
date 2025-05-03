@@ -2783,13 +2783,22 @@ Channel we'll end this out and for now I'm just going to keep it simple go back 
 1:24:43
 sidebar copy this same code drop it in but instead of linking to server we want
 1:24:50
-to link to actually I'm going to pass in array because we have a nested routee
+to `link to actually I'm going to pass in array because we have a nested routee
 1:24:57
 this is one easy way that you can create the route by just passing it in as an array so first you put the first item
 1:25:03
 which is server and then you put the second item which is Channel and it'll set up that whole route like you know
 1:25:09
-server uncore Channel path it's already going to know to look for that so if we
+server uncore Channel path`
+
+```
+
+<%= link_to [ @server, @channel ],   data: {turbo_frame: :dashboard}  do %>
+```
+
+
+
+ it's already going to know to look for that so if we
 1:25:14
 reload uh oh interesting we do get we get an error
 1:25:20
@@ -2822,6 +2831,30 @@ bring us to that channel page which would just be the chat room
 but right now we are getting an error because I don't know it's like it looks
 1:26:53
 like it's something with the nesting it's so weird maybe just the way that I wrote
+
+```
+
+
+<div class="w-80 min-h-screen bg-sky-500">
+  <div class="flex justify-end w-full">
+    <%= link_to "Create channel", new_server_channel_path(@server), data: { turbo_frame: :dashboard }, class: "text-white bg-red-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6" %>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <% @server.channels.each do |channel| %>
+      <%= link_to server_channel_path(@server, channel), data: { turbo_frame: :dashboard } do %>
+        <div class="p-2 w-full bg-gray-600">
+          <span class="text-xl text-gray-100 my-8"><%= channel.name %></span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+```
+
+
+
+
 1:27:00
 the code I think I messed it up because we did the singular namespace the server
 1:27:05
@@ -2841,7 +2874,30 @@ course I'm going to change the server variable new channel although I think it's
 1:27:52
 Channel just how this G set it up and it looks like there was an error oh I forgot to add a do to make this a
 1:27:59
-block so if you reload boom now we have our chill lounge and if I just go back
+block so if you reload 
+
+```
+
+<% content_for :title, "Showing channel" %>
+
+<% turbo_frame_tag :dashboard do %>
+<div class="md:w-2/3 w-full">
+  <% if notice.present? %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+  <% end %>
+<h1 class="font-bold  p-4 text-2xl"> 
+<%= @server_channel.name %>
+ </h1>
+ </div>
+ <% end %>
+```
+
+
+
+
+
+
+boom now we have our chill lounge and if I just go back
 1:28:05
 to home and click on our chill Lounge boom it's showing up this looks great although we actually probably want to
 1:28:12
