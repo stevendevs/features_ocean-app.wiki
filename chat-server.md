@@ -1783,11 +1783,21 @@ and instead of going back to servers page because as you can see that causes an 
 57:16
 the servers index we actually want this back button to go back to the dashboard page so it'll just reset the serbo frame
 57:22
-to an empty frame so to do that I'll go to the new page and then down here at this back to servers going change this
+to an empty frame
+
+
+ so to do that I'll go to the new page and then down here at this back to servers going change this
 57:29
 to cancel and I'm going to set this to just I'll do the root path that should
 57:35
-work now when we press cancel it just actually cancels out the server but if we want to create the
+work
+
+```
+<%= link_to "Back to servers", root_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+```
+
+
+ now when we press cancel it just actually cancels out the server but if we want to create the
 57:43
 server boom we can create it although again it doesn't go to the right place
 57:49
@@ -1811,6 +1821,17 @@ expecting you to return some format so I'm actually just going to remove that
 58:45
 and then for the else let's just leave render new this and I'll get rid of the format
 58:53
+
+
+
+
+
+
+
+
+
+
+
 HTML and format Json and it should work a lot better now so if I go back to home
 59:00
 create another server press create boom now it goes back to the dashboard and everything kind of works out right the
@@ -1825,7 +1846,19 @@ back to the dashboard and what we can do is we can set Target top on the turbo
 59:33
 frame which means all the requests inside of the turbo frame will automatically Target the top level of
 59:39
-our app which means it would when you submit a request and it redirects it's going to redirect the whole page so it
+our app which means it would when you submit a request and it redirects it's going to redirect the whole page
+```
+<div class="w-full min-h-screen bg-indigo-900  flex">
+<%= render "sidebar" %>
+
+<div class="w-full flex flex-col">
+<%= turbo_frame_tag :dashboard, target: "_top" %>
+</div>
+
+
+```
+
+ so it
 59:45
 kind of gets rid of like the reason why you might use a turbo frame but at the same time this
 59:52
@@ -1917,7 +1950,57 @@ page this isn't really the type of stuff that we want to have when you load up a
 1:04:33
 Discord I think when you click into a server it almost changes the
 1:04:38
-sidebar am I right or maybe there's like an additional sidebar that pops up like a server sidebar so we're going to have
+sidebar am I right or maybe there's like an additional sidebar that pops up like a server sidebar
+
+
+
+
+```
+<% content_for :title, "Showing server" %>
+
+
+<%= turbo_frame_tag :dashboard do %>
+
+
+<div class="md:w-2/3 w-full">
+  <% if notice.present? %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+  <% end %>
+
+  <h1 class="font-bold text-4xl">Showing server</h1>
+
+  <%= render @server %>
+
+  <%= link_to "Edit this server", edit_server_path(@server), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+  <%= link_to "Back to servers", servers_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+  <%= button_to "Destroy this server", @server, method: :delete, form_class: "sm:inline-block mt-2 sm:mt-0 sm:ml-2", class: "w-full rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+</div>
+  <% end %>
+
+
+
+```
+```
+<div class="flex flex-col gap-2">
+
+    <% current_user.owned_servers.order(created_at: :desc).each do |server| %>
+<%= link_to server,  data: {turbo_frame: :dashboard}  do %>
+      <div class="p-2 w-full bg-gray-600">
+        <span class="text-xl text-gray-100 my-8"><%= server.name %></span> 
+      </div>
+    <% end %>
+     <% end %>
+ 
+  </div>
+
+
+
+```
+
+
+
+
+ so we're going to have
 1:04:44
 to figure that out but what we can do is totally just go to that server show page
 1:04:50
