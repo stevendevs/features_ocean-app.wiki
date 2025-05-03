@@ -2257,7 +2257,7 @@ make it slightly lighter boom now you can see we have the server sidebar here th
 <div class="w-80 min-h-screen bg-indigo-700 ">
 
 <div class="flex justify-end w-full ">
-<%= link_to "Create channel", new_server_channel_path(@channel), class: "text-white bg-red-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6" %>
+<%= link_to "Create channel", new_server_channel_path(@server), class: "text-white bg-red-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6" %>
 
 </div>
 
@@ -2265,6 +2265,7 @@ make it slightly lighter boom now you can see we have the server sidebar here th
 
   </div>
 </div>
+
 
 ```
 `\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\show.html.erb`
@@ -2342,31 +2343,60 @@ so we have a namespace server and resources channel so that's not right actually
 1:13:52
 want to Nest the routing so instead of doing this namespace let's just delete that and I'm actually going to add a
 1:13:58
-block to our resources servers just like this and I'll drop in resources channels so now we have a
+block to our resources servers just like this and I'll drop in `resources channels so now we have a
 1:14:05
 namespace or now we have a nested route but I actually also do want the namespace because if you just set it up
 1:14:12
 like this it's going to expect a plain channels controller and it doesn't
 1:14:17
-expect the namespace servers channels so we have to add is a scope so we say
+expect the namespace servers channels so we have to add is a scope` so we say
 1:14:23
 scope module servers do wrap this and now it should have the
 1:14:30
-nent routing plus the scoped module namespace so I'm just going to go ahead
+nent routing plus the scoped module namespace
+
+
+```
+
+  resources :servers do
+    scope module: :servers do 
+    resources :channels
+  end
+  end
+
+```
+
+
+
+
+
+so I'm just going to go ahead
 1:14:37
 and go back to our server show page click create and now we actually get a
 1:14:44
-new error uninitialized constant servers H so let me go and check out our
+`new error uninitialized constant servers` H so let me go and check out our
 1:14:51
 controller code let's see what the scaffold generated so if we go to app controllers oh we have a server I
 1:14:58
 see it was supposed to be plural but it's singular I mean I don't know if it was
 1:15:05
-supposed to be plural but I'm going to make it plural actually so I'm going to rename this to servers and then inside
+supposed to be plural but I'm going to make it plural actually 
+
+
+`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\controllers\servers\channels_controller.rb`
+
+
+
+so I'm going to rename this to servers and then inside
 1:15:10
 of our channels controller I'm going to add an S to make this plural so it's servers colon colon channels controller
 1:15:18
-I guess I forgot the S inside of the scaffold which that could have caused some problems so now if we try to create it
+I guess I forgot the S inside of the scaffold which that could have caused some problems 
+
+```
+class Servers::ChannelsController < ApplicationController
+```
+so now if we try to create it
 1:15:24
 again again all right now we're missing the template because I think on the views it also has the wrong name so I'm
 1:15:31
