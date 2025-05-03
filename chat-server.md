@@ -2182,7 +2182,7 @@ key uh just to server ID
 
 class Server < ApplicationRecord
   belongs_to :owner, class_name: "User"
-  has_many :channel, class_name: "Server::Channel", foreign_key: "server_id"
+  has_many :channels, class_name: "Server::Channel", foreign_key: "server_id"
 end
 ```
 
@@ -2425,13 +2425,13 @@ turbo frame
 1:16:25
 the turbo frame dashboard show page so if I go to dashboard show page yeah we
 1:16:31
-have Target top which means when you click a link inside of it it's not going to navigate the turbo frame anymore it's
+`have Target top which means when you click a link inside of it it's not going to navigate the turbo frame anymore it's
 1:16:36
 actually going to navigate the top of the page so we actually want to get rid of this and instead we want to add Target
 1:16:45
 top to like the reason that we even had that there was because when we were messing
 1:16:50
-with the servers form uh it had some like unexpected things where it just it would like
+with the servers form` uh it had some like unexpected things where it just it would like
 1:16:56
 redirect but it wouldn't show the new server on the sidebar so I `actually wanted to do a full page reload` so what
 1:17:02
@@ -2454,7 +2454,7 @@ server six create new server boom just like that we got the server on the side
 so I think that looks pretty good
 
 
-`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\_sidebar.html.erb`
+`app\views\servers\_form.html.erb`
 
 
 
@@ -2491,7 +2491,7 @@ later I don't think that's a big deal right now let's just make sure that this c
 
 
 ```
-`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\channels\new.html.erb`
+`app\views\servers\channels\new.html.erb`
 ```
 <% content_for :title, "New channel" %>
  <%= turbo_frame_tag :dashboard do  %>
@@ -2517,19 +2517,143 @@ a turbo frame do turbo frame tag
 1:18:48
 dashboard just the same matching turbo frame I'm going to close this out so now
 1:18:55
+
+
+```
+<% content_for :title, "New server" %>
+<%= turbo_frame_tag :dashboard do  %>
+  <div class="w-full flex justify-center bg-lime-500">
+<div class="max-w-2xl w-full ">
+  <h1 class="font-bold text-4xl">New server</h1>
+
+  <%= render "form", server: @server %>
+
+  <%= link_to "cancell", @server, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+</div>
+</div>
+<%  end%>
+
+
+```
+
+
+
+
+
+
+
+
 we can click here create the new channel and then we could also fix that back button so that it's it's not just
 1:19:03
 going back to channels we could say like cancel and then we'll just go back to the server
 1:19:10
 page so we can just pass in server now if we want to cancel
 1:19:17
-out technically it should work but for whatever reason it's not me click cancel oh I I don't think
+out `technically it should work but for whatever reason it's not me click cancel oh I I don't think
 1:19:25
 it's going to the right
 1:19:31
-place oh maybe we don't have server defined in the controller let me go over
+place oh maybe we don't have server defined in the controller` let me go over
 1:19:36
-to app controllers and then servers channels and let's see if we even have server
+to app controllers
+
+
+
+```
+
+
+
+class Servers::ChannelsController < ApplicationController
+  
+  
+  
+  before_action :set_server
+  before_action :set_server_channel, only: %i[ show edit update destroy ]
+
+  # GET /server/channels or /server/channels.json
+  def index
+    @server_channels = Server::Channel.all
+  end
+
+  # GET /server/channels/1 or /server/channels/1.json
+  def show
+  end
+
+  # GET /server/channels/new
+  def new
+    @server_channel = Server::Channel.new
+  end
+
+  # GET /server/channels/1/edit
+  def edit
+  end
+
+  # POST /server/channels or /server/channels.json
+  def create
+    @server_channel = Server::Channel.new(server_channel_params)
+
+    respond_to do |format|
+      if @server_channel.save
+        format.html { redirect_to @server_channel, notice: "Channel was successfully created." }
+        format.json { render :show, status: :created, location: @server_channel }
+      else
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @server_channel.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # PATCH/PUT /server/channels/1 or /server/channels/1.json
+  def update
+    respond_to do |format|
+      if @server_channel.update(server_channel_params)
+        format.html { redirect_to @server_channel, notice: "Channel was successfully updated." }
+        format.json { render :show, status: :ok, location: @server_channel }
+      else
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @server_channel.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # DELETE /server/channels/1 or /server/channels/1.json
+  def destroy
+    @server_channel.destroy!
+
+    respond_to do |format|
+      format.html { redirect_to server_channels_path, status: :see_other, notice: "Channel was successfully destroyed." }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+
+
+  def set_server
+@server = Server.find(params[:server_id])
+  end
+    # Use callbacks to share common setup or constraints between actions.
+    def set_server_channel
+      @server_channel = Server::Channel.find(params.expect(:id))
+    end
+
+    # Only allow a list of trusted parameters through.
+    def server_channel_params
+      params.expect(server_channel: [ :name, :server_id ])
+    end
+end
+
+
+
+```
+
+
+
+
+
+
+
+ and then servers channels and let's see if we even have server
 1:19:42
 toin yeah we don't have any code setting the server so that's something we have to do right away so I'm going to add a
 1:19:47
@@ -2589,7 +2713,14 @@ owner ID which that is a really big security vulnerability so I want to remove t
 1:22:33
 passing it in it's only going to use the current user and there's no ability to kind of hack it so that's already like
 1:22:40
-100% more secure if we go back let's see if we can
+100% more secure if we go back let's see
+
+
+### error () server must exist
+
+
+
+ if we can
 1:22:45
 create a new channel let me just call this like chill chill Lounge just a chat channel
 1:22:53
@@ -2611,7 +2742,30 @@ remove this respond to like I did before on the other page and I'm going to remo
 1:23:42
 format and I'm just going to slim this down basically just like
 1:23:49
-this and instead of redirecting the server Channel let's just redirect the server right now CU we know that that's
+this and instead of redirecting the server Channel let's just redirect the server
+
+```
+
+  # POST /server/channels or /server/channels.json
+  def create
+    @server_channel = @server.channels.new(server_channel_params)
+
+
+      if @server_channel.save
+       redirect_to @server, notice: "Channel was successfully created." 
+      
+      else
+        render :new, status: :unprocessable_entity 
+     
+      end
+   
+  end
+
+
+```
+
+
+ right now CU we know that that's
 1:23:55
 already set up all right so let's go to the our server six I'm going to create new
 1:24:02
