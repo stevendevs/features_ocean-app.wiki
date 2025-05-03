@@ -2078,9 +2078,18 @@ different channels um yeah but let's let's get
 1:06:48
 into that so right now we don't have any channels for the servers right so that's
 1:06:53
-the first thing that we're going to kind of have to add and I think what I'll do is I will do another scaffold for channels so let's
+the first thing that we're going to kind of have to add and I think what 
+
+
+
+
+## Channels
+
+I'll do is I will do another scaffold for channels so let's
 1:07:01
-go ahead and go back into the terminal we're going to run this new scaffold
+go ahead and go back into the terminal we're going to run this new scaffold 
+
+
 1:07:08
 Command right now that we're in the terminal let's type in real she
 1:07:14
@@ -2119,12 +2128,29 @@ will probably have is a name and then it is going to belong to a
 server so we can add server belongs to and really I think that's all we
 1:09:07
 really need to do right now so we can press enter to generate this scaffold
+
+```
+rails g scaffold server/channel name server:belongs_to
+```
+
+
+
+
 1:09:12
-now one thing it's going to ask is if you want to overwrite your existing server model and we don't want to do that so you want to type n for no so
+now one thing it's going to ask is if you want to overwrite your existing server model and we don't want to do that so you want to type 
+```
+n
+```
+
 1:09:20
 it's not going to mess with your existing server model but it's going to generate everything else
 1:09:26
-all right and then let's just migrate the database with reals DB migrate and
+all right and then let's just migrate the database with 
+
+```
+rails db:migrate
+```
+
 1:09:31
 boom we now have server channels in our app so I'm going to restart the server
 1:09:37
@@ -2147,6 +2173,35 @@ name just like we did uh up here so I can say class name to server col col
 Channel and we might have to set foring
 1:10:34
 key uh just to server ID
+
+
+
+
+```
+
+
+class Server < ApplicationRecord
+  belongs_to :owner, class_name: "User"
+  has_many :channel, class_name: "Server::Channel", foreign_key: "server_id"
+end
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 1:10:40
 possibly although I think this should be fine all right cool so now that we got that set up let's go back into our app
 1:10:47
@@ -2195,6 +2250,83 @@ now when we click okay that looks pretty cool so we get that secondary sidebar t
 want to do is make it a slightly different color just so we know that it's a different sidebar so I'm going to
 1:13:09
 make it slightly lighter boom now you can see we have the server sidebar here the channel sidebar
+
+
+`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\_sidebar.html.erb`
+```
+<div class="w-80 min-h-screen bg-indigo-700 ">
+
+<div class="flex justify-end w-full ">
+<%= link_to "Create channel", new_server_channel_path(@channel), class: "text-white bg-red-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6" %>
+
+</div>
+
+  <div class="flex flex-col gap-2">
+
+  </div>
+</div>
+
+```
+`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\show.html.erb`
+
+
+
+
+```
+
+<% content_for :title, "Showing server" %>
+
+<%= turbo_frame_tag :dashboard do %>
+
+
+
+<div class="flex">
+<%= render "sidebar" %>
+<div class="md:w-2/3 w-full">
+  <% if notice.present? %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+  <% end %>
+
+  <h1 class="font-bold  p-4 text-2xl"> 
+  <%= @server.name %>
+   </h1>
+<% content_for :title, "Showing server" %>
+
+<%= turbo_frame_tag :dashboard do %>
+
+
+
+<div class="flex">
+<%= render "sidebar" %>
+<div class="md:w-2/3 w-full">
+  <% if notice.present? %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+  <% end %>
+
+  <h1 class="font-bold  p-4 text-2xl"> 
+  <%= @server.name %>
+   </h1>
+
+
+</div>
+
+</div>
+  <% end %>
+</div>
+
+</div>
+  <% end %>
+
+
+```
+
+
+
+
+
+
+
+
 1:13:17
 here if we click create channel boom it brings us to that new channel
 1:13:23
