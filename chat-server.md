@@ -3103,8 +3103,25 @@ if we're being real so what we'll probably have is something like you know serve
 1:32:21
 messages and we'll Loop through those although we don't have that model yet so let's just go ahead and generate a new
 1:32:28
-model so I'll go over to the terminal I'm going to clear this out and then I'm going to generate a model so
-1:32:34
+model so I'll go over to the terminal I'm going to clear this out and then I'm going to 
+
+
+### model messages
+
+
+```
+rails g model channel/messages body:text server_channel:belongs_to user:belongs_to
+```
+
+
+```
+cat 
+```
+
+
+
+generate a model so
+
 instead of scaffolding I don't think we really need to do that right now I'm going to generate a new model so do rosg
 1:32:40
 model and we can do Channel I don't know if we need uh singular or plural I think
