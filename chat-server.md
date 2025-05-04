@@ -2693,6 +2693,15 @@ here and back on the new page for the title for new channel and make this
 1:21:34
 light just like we did before and you know what I'm going to do also
 1:21:39
+
+
+
+
+
+### Remove server id from the permitted prams 
+
+
+
 I'm going to go to controllers and I'm going to remove the uh ability or the
 1:21:45
 permission the per I'm going to remove server ID from the permitted prams so if
@@ -2705,11 +2714,34 @@ update all the stuff on the model they can only update the stuff that you do per
 1:22:09
 don't have something like server ID because then they could totally hack it and like create a channel with a
 1:22:14
-different server ID yeah we don't want to allow that so we going to remove server ID from permitted prams and I
+different server ID yeah we don't want to allow that so we going to remove server ID from permitted prams 
+
+`app\controllers\servers\channels_controller.rb`
+
+```
+    # Only allow a list of trusted parameters through.
+    def server_channel_params
+      params.expect(server_channel: [ :name ])
+    end
+```
+
+and I
 1:22:20
 think I forgot to do that on the servers controller too so if I go down to servers controller we're allowing the user to pass in the
 1:22:26
-owner ID which that is a really big security vulnerability so I want to remove that so that instead of them
+owner ID which that is a really big security vulnerability
+
+`\controllers\servers_controller.rb`
+```
+
+    # Only allow a list of trusted parameters through.
+    def server_params
+      params.expect(server: [ :name ])
+    end
+
+```
+
+ so I want to remove that so that instead of them
 1:22:33
 passing it in it's only going to use the current user and there's no ability to kind of hack it so that's already like
 1:22:40
@@ -2722,6 +2754,25 @@ passing it in it's only going to use the current user and there's no ability to 
 
  if we can
 1:22:45
+
+
+`app\controllers\servers_controller.rb`
+
+
+```
+  # POST /server/channels or /server/channels.json
+    def create
+      @server_channel = @server.channels.new(server_channel_params)
+
+      if @server_channel.save
+        redirect_to @server, notice: "Channel was successfully created."
+      else
+        render :new, status: :unprocessable_entity
+      end
+    end
+
+```
+
 create a new channel let me just call this like chill chill Lounge just a chat channel
 1:22:53
 to chill out in I'm going to click create uh oh and we do get an error so it says that the
