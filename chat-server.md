@@ -1478,7 +1478,7 @@ we want to create it off of the current user you could say like current user. ow
 method and I feel like this should work possible it might not let's see great
 51:09
 server it totally worked so we just created our first server
-
+`controllers\servers_controller.rb`
 
 ```
 
@@ -1577,7 +1577,7 @@ then we can handle like cleaning up all of these pages to make this look a littl
 51:31
 nicer 
 
-
+`app\views\dashboard\_sidebar.html.erb`
 ```
 
 <div class="w-80 min-h-screen bg-indigo-700 ">
@@ -1642,10 +1642,6 @@ is our server that we created right here so I think that looks pretty cool
 and obviously if we go create another server it would show up it should show up on top because we're sorting it so
 
 ## turbo_frame 
-
-
-
-
 
 
 fso now that we have this little simple sidebar set up we have the option to create a server just
@@ -1754,21 +1750,21 @@ inside of a turbo frame so when we click create new server it actually renders i
 57:00
 class boom 
 
-
+`app\views\servers\new.html.erb`
 ```
 <% content_for :title, "New server" %>
-<%= turbo_frame_tag :dashboard do  %>
-  <div class="w-full flex justify-center">
-<div class="max-w-2xl w-full ">
-  <h1 class="font-bold text-4xl">New server</h1>
 
-  <%= render "form", server: @server %>
+<%= turbo_frame_tag :dashboard do %>
+  <div class="w-full flex justify-center pt-24">
+    <div class="max-w-2xl w-full bg-gray-600 p-4 rounded-lg">
+      <h1 class="font-bold text-4xl text-gray-100">New server</h1>
 
-  <%= link_to "Back to servers", servers_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-</div>
-</div>
-<%  end%>
+      <%= render "form", server: @server %>
 
+      <%= link_to "Cancel", root_path, class: "ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+    </div>
+  </div>
+<% end %>
 
 
 ```
@@ -1980,19 +1976,33 @@ sidebar am I right or maybe there's like an additional sidebar that pops up like
 
 
 ```
-```
-<div class="flex flex-col gap-2">
 
-    <% current_user.owned_servers.order(created_at: :desc).each do |server| %>
-<%= link_to server,  data: {turbo_frame: :dashboard}  do %>
-      <div class="p-2 w-full bg-gray-600">
-        <span class="text-xl text-gray-100 my-8"><%= server.name %></span> 
-      </div>
-    <% end %>
-     <% end %>
- 
+
+
+`app\views\dashboard\_sidebar.html.erb`
+
+
+
+```
+<div class="w-80 min-h-screen bg-white border-r border-gray-200 shadow-sm">
+
+  <div class="flex justify-end w-full p-4">
+    <%= link_to "Create Server", new_server_path, 
+        class: "text-sm font-medium text-white bg-black hover:bg-gray-900 px-4 py-2 rounded-lg transition-colors duration-200",
+        data: { turbo_frame: :dashboard } %>
   </div>
 
+  <div class="flex flex-col h-90 gap-2 px-4 pb-4 overflow-y-auto">
+    <% current_user.owned_servers.order(created_at: :desc).each do |server| %>
+      <%= link_to server, data: { turbo_frame: :dashboard } do %>
+        <div class="w-full px-4 py-3 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors duration-150">
+          <span class="text-base text-gray-800 font-semibold"><%= server.name %></span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+</div>
 
 
 ```
@@ -2034,10 +2044,14 @@ servers
 
 ```
 
-
 <% content_for :title, "Showing server" %>
 
 <%= turbo_frame_tag :dashboard do %>
+
+
+
+<div class="flex">
+<%= render "sidebar" %>
 <div class="md:w-2/3 w-full">
   <% if notice.present? %>
     <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
@@ -2047,9 +2061,11 @@ servers
   <%= @server.name %>
    </h1>
 
+
+</div>
+
 </div>
   <% end %>
-
 
 ```
 
@@ -2252,25 +2268,31 @@ want to do is make it a slightly different color just so we know that it's a dif
 make it slightly lighter boom now you can see we have the server sidebar here the channel sidebar
 
 
-`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\_sidebar.html.erb`
+`app\views\servers\_sidebar.html.erb`
 ```
-<div class="w-80 min-h-screen bg-indigo-700 ">
+<div class="w-80 min-h-screen bg-slate-800 border-r border-slate-700 shadow-sm">
 
-<div class="flex justify-end w-full ">
-<%= link_to "Create channel", new_server_channel_path(@server), class: "text-white bg-red-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6" %>
-
-</div>
-
-  <div class="flex flex-col gap-2">
-
+  <div class="flex justify-end w-full p-4">
+    <%= link_to "Create channel", new_server_channel_path(@server),
+        data: { turbo_frame: :dashboard },
+        class: "text-sm font-medium text-white bg-black hover:bg-gray-900 px-4 py-2 rounded-full transition duration-200" %>
   </div>
+
+  <div class="flex flex-col gap-2 px-4 pb-4">
+    <% @server.channels.each do |channel| %>
+      <%= link_to server_channel_path(@server, channel), data: { turbo_frame: :dashboard } do %>
+        <div class="w-full px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl transition-colors duration-150">
+          <span class="text-base text-gray-100 font-semibold"><%= channel.name %></span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
 </div>
 
 
 ```
-`\\wsl.localhost\Ubuntu-24.04\home\kevin\features_ocean\app\views\servers\show.html.erb`
-
-
+`app\views\servers\show.html.erb`
 
 
 ```
@@ -2477,18 +2499,25 @@ later I don't think that's a big deal right now let's just make sure that this c
 
 
 ```
-<div class="w-80 min-h-screen bg-indigo-700 ">
+<div class="w-80 min-h-screen bg-slate-800 border-r border-slate-700 shadow-sm">
 
-<div class="flex justify-end w-full ">
-<%= link_to "Create channel", new_server_channel_path(@server),  data: {turbo_frame: :dashboard} , class: "text-white bg-red-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6" %>
-
-</div>
-
-  <div class="flex flex-col gap-2">
-
+  <div class="flex justify-end w-full p-4">
+    <%= link_to "Create channel", new_server_channel_path(@server),
+        data: { turbo_frame: :dashboard },
+        class: "text-sm font-medium text-white bg-black hover:bg-gray-900 px-4 py-2 rounded-full transition duration-200" %>
   </div>
-</div>
 
+  <div class="flex flex-col gap-2 px-4 pb-4">
+    <% @server.channels.each do |channel| %>
+      <%= link_to server_channel_path(@server, channel), data: { turbo_frame: :dashboard } do %>
+        <div class="w-full px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl transition-colors duration-150">
+          <span class="text-base text-gray-100 font-semibold"><%= channel.name %></span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+</div>
 
 ```
 `app\views\servers\channels\new.html.erb`
@@ -2841,10 +2870,12 @@ this is one easy way that you can create the route by just passing it in as an a
 which is server and then you put the second item which is Channel and it'll set up that whole route like you know
 1:25:09
 server uncore Channel path`
-
+`app\views\servers\_sidebar.html.erb`
 ```
 
-<%= link_to [ @server, @channel ],   data: {turbo_frame: :dashboard}  do %>
+ <%= link_to "Create channel", new_server_channel_path(@server),
+        data: { turbo_frame: :dashboard },
+        class: "text-sm font-medium text-white bg-black hover:bg-gray-900 px-4 py-2 rounded-full transition duration-200" %>
 ```
 
 
@@ -2883,24 +2914,30 @@ but right now we are getting an error because I don't know it's like it looks
 1:26:53
 like it's something with the nesting it's so weird maybe just the way that I wrote
 
+
+`app\views\servers\_sidebar.html.erb`
+
 ```
+<div class="w-80 min-h-screen bg-slate-800 border-r border-slate-700 shadow-sm">
 
-
-<div class="w-80 min-h-screen bg-sky-500">
-  <div class="flex justify-end w-full">
-    <%= link_to "Create channel", new_server_channel_path(@server), data: { turbo_frame: :dashboard }, class: "text-white bg-red-700 hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-300 font-medium rounded-full text-sm px-5 py-2.5 text-center me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 my-6" %>
+  <div class="flex justify-end w-full p-4">
+    <%= link_to "Create channel", new_server_channel_path(@server),
+        data: { turbo_frame: :dashboard },
+        class: "text-sm font-medium text-white bg-black hover:bg-gray-900 px-4 py-2 rounded-full transition duration-200" %>
   </div>
 
-  <div class="flex flex-col gap-2">
+  <div class="flex flex-col gap-2 px-4 pb-4">
     <% @server.channels.each do |channel| %>
       <%= link_to server_channel_path(@server, channel), data: { turbo_frame: :dashboard } do %>
-        <div class="p-2 w-full bg-gray-600">
-          <span class="text-xl text-gray-100 my-8"><%= channel.name %></span>
+        <div class="w-full px-4 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl transition-colors duration-150">
+          <span class="text-base text-gray-100 font-semibold"><%= channel.name %></span>
         </div>
       <% end %>
     <% end %>
   </div>
+
 </div>
+
 ```
 
 
@@ -2926,7 +2963,7 @@ course I'm going to change the server variable new channel although I think it's
 Channel just how this G set it up and it looks like there was an error oh I forgot to add a do to make this a
 1:27:59
 block so if you reload 
-
+`app\views\servers\channels\show.html.erb`
 ```
 
 <% content_for :title, "Showing channel" %>
