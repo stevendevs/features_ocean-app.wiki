@@ -3118,6 +3118,15 @@ rails g model channel/messages body:text server_channel:belongs_to user:belongs_
 cat 
 ```
 
+```
+rails db:migrate
+```
+
+```
+./bin/dev
+```
+
+
 
 
 generate a model so
