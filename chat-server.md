@@ -2968,7 +2968,7 @@ block so if you reload
 
 <% content_for :title, "Showing channel" %>
 
-<% turbo_frame_tag :dashboard do %>
+<%= turbo_frame_tag :dashboard do %>
 <div class="md:w-2/3 w-full">
   <% if notice.present? %>
     <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
@@ -2987,7 +2987,39 @@ block so if you reload
 
 boom now we have our chill lounge and if I just go back
 1:28:05
-to home and click on our chill Lounge boom it's showing up this looks great although we actually probably want to
+to home and click on our chill Lounge boom 
+
+
+### show server and channels sidebar 
+
+
+`app\views\servers\channels\show.html.erb`
+```
+
+<% content_for :title, "Showing channel" %>
+
+<%= turbo_frame_tag :dashboard do %>
+
+
+  <div class="flex">
+  <%= render "servers/sidebar" %>
+  <div class="md:w-2/3 w-full">
+    <% if notice.present? %>
+      <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+    <% end %>
+  
+    <h1 class="font-bold  p-4 text-2xl"> 
+    <%= @server_channel.name %>
+     </h1>
+  
+  
+  </div>
+  
+  </div>
+ <% end %>
+
+```
+it's showing up this looks great although we actually probably want to
 1:28:12
 show that sidebar still looks like it's just closing it out we probably do want to show that
 1:28:18
@@ -3018,6 +3050,12 @@ server channel name so if we click boom now we're inside the channel this is
 awesome so yeah now we have all of these know sidebars we're able to click
 1:29:42
 through our different servers click into a channel the last thing to really do or not the last thing there's there's
+
+
+## Chat  functionality 
+
+
+
 1:29:48
 actually a bunch of things to do but the next thing we might do is just add in a chat so that we we can chat but we also
 1:29:56
