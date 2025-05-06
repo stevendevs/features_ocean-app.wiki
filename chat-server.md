@@ -556,7 +556,7 @@ right now I think this looks pretty good so we're going to add these two Fields 
 23:46
 numbers
 ```
-rails g migration g migration add_username_to_user username:string user_numbers:integer 
+rails g migration add_username_to_users username:string user_numbers:integer 
 ```
 
 
