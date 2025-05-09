@@ -3890,6 +3890,16 @@ we also have this room and of course we could create as many channels as we want
 2:04:48
 want yeah it's beautiful
 2:04:57
+
+
+
+# envite link 
+
+
+
+
+
+
 all right so now let's build a feature to allow you to add members to your server so in Discord usually how it goes
 2:05:05
 is you have the ability to create an invite link for a particular server and
@@ -3927,6 +3937,78 @@ button let's go Indigo take a look at this so if we go
 to the server that's weird there's like a little UI glitch
 2:06:50
 okay no problem uh it looks like the button is over here oh I guess we already have a Indigo
+
+
+`chat\app\views\servers\show.html.erb`
+
+```
+<% content_for :title, "Showing server" %>
+
+<%= turbo_frame_tag :dashboard do %>
+
+
+
+
+
+  <div class="flex ">
+    <!-- Sidebar stays visible -->
+        <%= render "servers/sidebar" %>
+
+        
+   <!-- Main Chat Area -->
+
+   <div class="flex-1 p-10 bg-gray-100 bg-lime-300">
+   <h1 class="text-2xl font-bold text-center">Contenido Principal</h1>
+   <p class="mt-4 text-center">Este es un ejemplo de un sidebar muy simple con Tailwind CSS.</p>
+   <div class="max-w-md mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg border border-gray-200">
+  <h2 class="text-lg font-semibold text-gray-800 mb-2">Invita a un amigo</h2>
+  <p class="text-sm text-gray-600 mb-4">Comparte este enlace con tus amigos para que se unan:</p>
+  
+  <div class="flex items-center bg-gray-100 rounded-md px-4 py-2">
+    <span class="text-sm text-gray-700 truncate">https://tuapp.com/invite?code=XYZ123</span>
+    <button class="ml-auto text-blue-600 hover:text-blue-800 text-sm font-medium">Copiar</button>
+  </div>
+</div>
+
+ </div>
+
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div class="flex">
+    <%= render "sidebar" %>
+ 
+    <div class="md:w-2/3 w-full ">
+      <% if notice.present? %>
+        <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice">
+          <%= notice %>
+        </p>
+      <% end %>
+
+    </div>
+  </div>
+<% end %>
+
+
+```
+
+### Rutas configuradas 
+
+
+
+
 2:06:57
 background let me just remove that because we don't really need this anymore now that we've figured out those
 2:07:02
@@ -3956,9 +4038,39 @@ to send invite links to a server so what I'll do is I'll add a resources invite 
 2:08:18
 going to say it's only going to be the new and the creat
 2:08:23
-action yeah so we're going to have a new page and then a create action oops so now that we have that
+action yeah so we're going to have a new page and then a create action oops
+
+```
+
+
+
+  resources :servers do
+    scope module: :servers do
+       resource :inivte_links, only: [:new], [:create]
+      resources :channels do
+        scope module: :channels do
+          resources :messages, only: [:create]
+        end
+      end
+    end
+  end
+
+```
+
+
+
+
+
+
+ so now that we have that
 2:08:30
-route set up what I'm going to do is I'm going to go over to the controllers and then the servers folder and I'm going to
+route set up what 
+
+## controller 
+
+
+
+I'm going to do is I'm going to go over to the controllers and then the servers folder and I'm going to
 2:08:37
 create that new file for invite links controller the
 2:08:42
@@ -4000,7 +4112,18 @@ server ID and now we should have that server created so the next thing is we're 
 2:10:44
 to actually have an invite link model which we don't have yet so I think a
 2:10:49
-server will have many invite links so let's go ahead and generate that new model by going to the
+server will have many invite links so let's go ahead and generate that 
+
+
+## New model to invite links 
+
+
+```
+rails g model server/invite_link server:belongs_to uniq_id:uniq
+```
+
+
+new model by going to the
 2:10:56
 console and I'm just going to zoom in here and let's generate a new model so I'll do realg model and I'm going to go
 2:11:03
@@ -4032,7 +4155,16 @@ belongs to server it has a unique ID and then we also have this index which is
 2:12:25
 verifying that you know every unique ID is actually unique see unique true so
 2:12:33
-now let's migrate the database with real DB migrate and boom we now have that server
+now let's migrate the database with 
+
+
+```
+
+ rails db:migrate
+```
+
+
+ and boom we now have that server
 2:12:39
 invite link model so what I'm actually going to do
 2:12:44
@@ -4049,7 +4181,23 @@ links and then we'll do class name because it doesn't it has to look for
 the specific class of course so we say server col in invite
 2:13:18
 link and then for the foreign key I don't think we have to actually set this CU this is already basic we probably
-2:13:24
+`
+
+
+`app\models\server.rb`
+
+```
+
+class Server < ApplicationRecord
+  belongs_to :owner, class_name: "User"
+  has_many :channels, class_name: "Server::Channel", foreign_key: "server_id"
+  has_many :invite_links, class_name: "Server::InviteLink", foreign_key: "server_id"
+
+end
+```
+
+
+
 didn't even need to set this for the channels but yeah whatever I'm just going to leave that now let's go back to
 2:13:29
 the controller and I'm going to initialize a new invite link on the new actions we can say invite link equals
@@ -4058,6 +4206,12 @@ know server. invit links. new and we're also going to need the
 2:13:43
 route for this uh but let's get to that so if I reload come back here what I want to do
 2:13:50
+
+## New inivte link
+
+
+
+
 is I want to change this UR of the create invite link right now we just have a blank URL so I want to change
 2:13:55
 that to our new path that we added so I'm going to go over to the Views
