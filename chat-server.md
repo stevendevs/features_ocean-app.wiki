@@ -4382,6 +4382,136 @@ so we can say prams unique ID now now we just have to set what controller is
 2:22:47
 going to handle this we can say two and then let's create a new controller
 2:22:52
+
+
+### Codigos 
+`config\routes.rb`
+
+```
+Rails.application.routes.draw do
+  resources :servers do
+    scope module: :servers do
+      resources :invite_links, only: [:show, :create]
+      resources :channels do
+        scope module: :channels do
+          resources :messages, only: [:create]
+        end
+      end
+    end
+  end
+  
+
+  get "/invite/:uniq_id", to: "invitations#show"
+  resources :invitations, only: [:create]
+  
+  devise_for :users
+  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+
+  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
+  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
+  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  # Defines the root path route ("/")
+  root "dashboard#show"
+end
+
+```
+
+
+
+
+
+`app\controllers\servers\invite_links_controller.rb`
+
+```
+module Servers 
+    class InviteLinksController < ApplicationController
+      before_action :set_server, :authorize_owner!
+  
+      def show
+        @invite_link = @server.invite_links.find(params[:id])
+      end
+  
+      def create 
+        @invite_link = @server.invite_links.create
+       
+        redirect_to server_invite_link_path(@server, @invite_link)
+      end
+  
+      private
+  
+      def set_server
+        @server = current_user.owned_servers.find(params[:server_id])
+      end
+  
+      def authorize_owner!
+        redirect_to root_path unless @server.owner == current_user
+      end
+    end
+  end
+  
+```
+
+
+
+`app\views\servers\show.html.erb`
+
+```
+<% content_for :title, "Showing server" %>
+
+<%= turbo_frame_tag :dashboard do %>
+
+  <div class="md:w-2/3 w-full ">
+    <% if notice.present? %>
+      <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice">
+        <%= notice %>
+      </p>
+    <% end %>
+  </div>
+
+  <div class="flex">
+    <%= render "sidebar" %>
+    
+    <div class="flex-1 flex-col p-10 bg-gray-100 bg-lime-300 text-center">
+    <% if @server.owner == current_user %>
+        <div class="w-full flex gap-4 justify-end px-4">
+       
+          <%= link_to "Create invite link", server_invite_links_path(@server), class: "text-gray-100 px-3 py-2 rounded-lg bg-indigo-500",
+            data: { turbo_method: :post } %>
+        </div>
+      <% end %>
+    </div> <!-- 🔹 ESTE ES EL CIERRE QUE FALTABA -->
+
+  </div> <!-- cierre del .flex -->
+
+<% end %>
+
+```
+
+
+
+`app\views\servers\invite_links\show.html.erb`
+
+```
+<%= turbo_frame_tag :dashboard do %>
+    <div class="w-full h-screen pt-8">
+      <h1 class="text-2xl text-gray-100 text-center"> <%= @server.name %> invite link </h1>
+      <div class="max-w-2xl w-full mx-auto rounded-lg bg-gray-500 text-lg text-gray-100 p-2"> 
+        <%= @invite_link.uniq_id %>
+      </div>
+    </div>
+  <% end %>
+
+```
+
+
+
+
+
 called invitations and then we can just handle this on invitation show
 2:22:57
 page about that invitations wait am I spelling that
