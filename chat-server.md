@@ -4876,6 +4876,17 @@ Association join server on join server servers okay so that's where another
 2:41:52
 thing comes in so they're thinking that we're looking for an association called join server uh but we're just looking
 2:41:59
+
+
+
+
+
+
+
+
+
+
+
 for one called server so we need to set the source explicitly and the reason why we're
 2:42:04
 doing that is because because I want to use a custom name join servers I don't want to just say like you know has many
@@ -5126,9 +5137,53 @@ hear what you guys think about this yeah has been great
 
 
 
+`chat\app\controllers\invitations_controller.rb`
+
+```
+class InvitationsController < ApplicationController
+  before_action :set_invite_link
+  def show
+  end
+
+  def create
+    redirect_to root_path, alert: "Invalid invite link" unless @invite_link.present?
+    # Handle creating membership to server
+    current_user.server_memberships.find_or_create_by(server: @invite_link.server)
+    redirect_to root_path
+  end
+private
+  def set_invite_link
+    @invite_link = Server::InviteLink.find_by_uniq_id(params[:uniq_id])
+  end
+end
+
+```
 
 
 
+
+
+`chat\app\controllers\invitations_controller.rb`
+
+```
+class InvitationsController < ApplicationController
+  before_action :set_invite_link
+  def show
+  end
+
+  def create
+    redirect_to root_path, alert: "Invalid invite link" unless @invite_link.present?
+    # Handle creating membership to server
+    current_user.server_memberships.find_or_create_by(server: @invite_link.server)
+    redirect_to root_path
+  end
+private
+  def set_invite_link
+    @invite_link = Server::InviteLink.find_by_uniq_id(params[:uniq_id])
+  end
+end
+
+```
 
 
 
