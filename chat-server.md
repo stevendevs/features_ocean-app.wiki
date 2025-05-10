@@ -4879,13 +4879,290 @@ thing comes in so they're thinking that we're looking for an association called 
 
 
 
+`chat\app\models\user.rb`
+
+
+
+```
+
+
+class User < ApplicationRecord
+  # Include default devise modules. Others available are:
+  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
+  devise :database_authenticatable, :registerable,
+         :recoverable, :rememberable, :validatable
+
+  before_validation :set_user_numbers, if: -> { !user_numbers.present? }
+
+  has_many :owned_servers, class_name: "Server", foreign_key: "owner_id"
+has_many :server_memberships, class_name: "Server::Membership"
+
+has_many :joined_servers, through: :server_memberships, source: :server 
+
+
+
+private
+
+  def set_user_numbers
+    other_users_with_same_username = User.where("lower(username) like lower(?)", "%#{username}%")
+    self.user_numbers = other_users_with_same_username.count + 1
+  end
+end
+
+
+
+```
 
 
 
 
+`app\models\server.rb`
+
+
+```
+
+class Server < ApplicationRecord
+  belongs_to :owner, class_name: "User"
+  has_many :channels, class_name: "Server::Channel", foreign_key: "server_id"
+  has_many :invite_links, class_name: "Server::InviteLink"
+  has_many :membership, class_name: "Server::MemberShip", foreign_key: "server_id"  
+end
 
 
 
+```
+
+## Refactorizar
+
+
+### Convertir de esto 
+
+
+```
+
+  <% current_user.owned_servers.order(created_at: :desc).each do |server| %>
+    <%= link_to server, data: { turbo_frame: :dashboard } do %>
+      <div class="py-2 px-4 rounded hover:bg-gray-700 cursor-pointer text-white">
+        <span class="text-base text-white text-gray-800 font-semibold"><%= server.name %></span>
+      </div>
+    <% end %>
+  <% end %>
+
+
+
+```
+
+### A esto 
+
+`views\dashboard\_server.html.erb`
+```
+<%= link_to server, data: { turbo_frame: :dashboard } do %>
+    <div class="py-2 px-4 rounded hover:bg-gray-700 cursor-pointer text-white">
+      <span class="text-base text-white text-gray-800 font-semibold"><%= server.name %></span>
+    </div>
+  <% end %>
+```
+
+`chat\app\views\dashboard\_sidebar.html.erb`
+
+
+
+
+```
+
+<div class="p-4">
+
+ <%= render partial: "server", collection: current_user.owned_servers.order(created_at: :desc) %>
+    <%= render partial: "server", collection: current_user.joined_servers.order(created_at: :desc) %>
+</div>
+```
+
+
+
+### Add authorize_owner!
+```
+
+class Servers::ChannelsController < ApplicationController
+  before_action :set_server, :authorize_owner 
+  before_action :set_server_channel, only: %i[ show edit update destroy ]
+
+```
+
+which is a method create inside 
+
+`app\controllers\servers\invite_links_controller.rb`
+
+```
+
+module Servers 
+    class InviteLinksController < ApplicationController
+      before_action :set_server, :authorize_owner!
+  
+      def show
+        @invite_link = @server.invite_links.find(params[:id])
+      end
+  
+      def create 
+        @invite_link = @server.invite_links.create
+       
+        redirect_to server_invite_link_path(@server, @invite_link)
+      end
+  
+      private
+  
+      def set_server
+        @server = current_user.owned_servers.find(params[:server_id])
+      end
+  
+      def authorize_owner!
+        redirect_to root_path unless @server.owner == current_user
+      end
+    end
+  end
+  
+```
+### Create a shared method
+
+`app\controllers\servers\base_controller.rb`
+
+```
+module Servers
+class BaseController < ApplicationControlle
+
+protected
+
+    def authorize_owner!
+        redirect_to root_path unless @server.owner == current_user
+      end
+
+end
+
+end
+
+```
+`app\controllers\servers\invite_links_controller.rb`
+
+```
+module Servers 
+    class InviteLinksController < BaseController
+      before_action :set_server, :authorize_owner!
+  
+      def show
+        @invite_link = @server.invite_links.find(params[:id])
+      end
+  
+      def create 
+        @invite_link = @server.invite_links.create
+       
+        redirect_to server_invite_link_path(@server, @invite_link)
+      end
+  
+      private
+  
+      def set_server
+        @server = current_user.owned_servers.find(params[:server_id])
+      end
+  
+    end
+  end
+  ```
+
+
+
+`app\controllers\servers\channels_controller.rb`
+```
+module ServerController
+
+ class Servers::ChannelsController < BaseController 
+    before_action :set_server, :authorize_owner 
+    before_action :set_server_channel, only: %i[ show edit update destroy ]
+
+  # GET /server/channels or /server/channels.json
+  def index
+    @server_channels = Server::Channel.all
+  end
+
+  # GET /server/channels/1 or /server/channels/1.json
+  def show
+  end
+
+  # GET /server/channels/new
+  def new
+    @server_channel = Server::Channel.new
+  end
+
+  # GET /server/channels/1/edit
+  def edit
+  end
+
+  # POST /server/channels or /server/channels.json
+  def create
+    @server_channel = @server.channels.new(server_channel_params)
+
+
+      if @server_channel.save
+       redirect_to @server, notice: "Channel was successfully created." 
+       
+      else
+       render :new, status: :unprocessable_entity 
+       
+      end
+    end
+   
+  # PATCH/PUT /server/channels/1 or /server/channels/1.json
+  def update
+    respond_to do |format|
+      if @server_channel.update(server_channel_params)
+        format.html { redirect_to @server_channel, notice: "Channel was successfully updated." }
+        format.json { render :show, status: :ok, location: @server_channel }
+      else
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @server_channel.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # DELETE /server/channels/1 or /server/channels/1.json
+  def destroy
+    @server_channel.destroy!
+
+    respond_to do |format|
+      format.html { redirect_to server_channels_path, status: :see_other, notice: "Channel was successfully destroyed." }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+
+  def set_server
+    @server = Server.find(params[:server_id])
+  end
+    # Use callbacks to share common setup or constraints between actions.
+    def set_server_channel
+      @server_channel = Server::Channel.find(params.expect(:id))
+    end
+
+    # Only allow a list of trusted parameters through.
+    def server_channel_params
+      params.expect(server_channel: [:name])
+    end
+  end
+
+end
+```
+`app\views\servers\_sidebar.html.erb`
+```
+  <div class="flex justify-end w-full p-4">
+
+<% if @server.owner == current_user %> 
+ <%= link_to "Create channel", new_server_channel_path(@server),
+        data: { turbo_frame: :dashboard },
+        class: "text-sm font-medium text-white bg-black hover:bg-gray-900 px-4 py-2 rounded-lg transition-colors duration-200" %>
+
+<% end %>
+
+</div>
+```
 
 for one called server so we need to set the source explicitly and the reason why we're
 2:42:04
@@ -4921,6 +5198,21 @@ a check but we can get to that later okay so on the sidebar what we're going to 
 2:43:40
 don't we do a little uh quicker way so we can just say render
 2:43:47
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 partial you have to do it this way you have to say partial with the key and then we're going to put the name of the partial which is server now we can set
 2:43:54
 collection directly and just pass in own servers then what I'll do is I'll copy
@@ -4945,6 +5237,12 @@ said by Young Indigo if I reload on the left should see the new
 2:44:56
 message uh and yeah this is pretty cool not real time just yet right now
 2:45:03
+
+# Broadcast
+
+
+
+
 we're not really like broadcasting or instantly updating the messages on both sides that's something that you
 2:45:08
 definitely want to do right away for Discord it's supposed to be a realtime chat but this is already so cool we have
